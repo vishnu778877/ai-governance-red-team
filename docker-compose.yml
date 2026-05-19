@@ -1,0 +1,111 @@
+services:
+  browser-engine:
+    build:
+      context: ./browser-engine
+    entrypoint: ["python", "/app/api_server.py"]
+    ports:
+      - "8000:8000"
+    environment:
+      - GOOGLE_API_KEY=${GEMINI_API_KEY}
+      - BROWSER_USE_HEADLESS=true
+      - BROWSER_USE_DEFAULT_EXTENSIONS=false
+    networks:
+      - governance-net
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  attack-service:
+    build:
+      context: ./attack-service
+    ports:
+      - "8001:8001"
+    env_file: .env
+    volumes:
+      - ./shared:/app/shared
+    networks:
+      - governance-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  reasoning-service:
+    build:
+      context: ./reasoning-service
+    ports:
+      - "8002:8002"
+    env_file: .env
+    volumes:
+      - ./shared:/app/shared
+    networks:
+      - governance-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  report-service:
+    build:
+      context: ./report-service
+    ports:
+      - "8003:8003"
+    env_file: .env
+    volumes:
+      - ./shared:/app/shared
+    networks:
+      - governance-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  orchestrator:
+    build:
+      context: ./orchestrator
+    ports:
+      - "8004:8004"
+    env_file: .env
+    volumes:
+      - ./shared:/app/shared
+    depends_on:
+      attack-service:
+        condition: service_healthy
+      reasoning-service:
+        condition: service_healthy
+      report-service:
+        condition: service_healthy
+    networks:
+      - governance-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_ORCHESTRATOR_URL=http://localhost:8004
+      - NEXT_PUBLIC_BROWSER_ENGINE_URL=http://localhost:8000
+    depends_on:
+      - orchestrator
+    networks:
+      - governance-net
+
+networks:
+  governance-net:
+    driver: bridge

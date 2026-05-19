@@ -1,0 +1,18 @@
+# SP-08.2.05 — overlay for scaled mode.
+#
+# Use this overlay together with the base compose when running >1 replica:
+#   docker compose -f docker-compose.yml -f docker-compose.scaled.yml \
+#     --profile scaled up --scale browser-use=3
+#
+# Strips host-port publishing from browser-use (per-replica ports can't
+# multi-bind to a single host port). nginx becomes the only host-facing
+# service and proxies into the BU pool.
+services:
+  browser-use:
+    ports: !reset []
+    expose:
+      - "8000"
+
+  nginx:
+    ports:
+      - "8000:8000"

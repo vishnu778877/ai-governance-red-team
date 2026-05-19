@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-dark: #1a1a2e;
+  --brand-mid: #16213e;
+  --brand-accent: #0f3460;
+  --brand-highlight: #e94560;
+}
+
+body {
+  background-color: var(--brand-dark);
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 4px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: #1a1a2e; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #0f3460; border-radius: 2px; }

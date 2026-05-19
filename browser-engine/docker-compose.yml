@@ -1,0 +1,42 @@
+services:
+  browser-use:
+    # SP-08.2.05 — container_name removed so `docker compose up --scale
+    # browser-use=N` works. The optional nginx service below front-doors
+    # multiple replicas. Enable scaling with:
+    #   docker compose --profile scaled up --scale browser-use=3
+    # Single-replica deployments work as before.
+    build: .
+    env_file: .env
+    expose:
+      - "8000"        # only exposed inside the network when scaled
+    ports:
+      - "8000:8000"   # HTTP API (cloud-compatible)
+      - "9222:9222"   # Chrome DevTools Protocol
+      - "6080:6080"   # noVNC live video
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/data
+    entrypoint: ["/bin/bash", "/app/entrypoint.sh"]
+    init: true
+    restart: unless-stopped
+    networks:
+      - agentqa-network
+
+  # Optional reverse proxy — only spun up under the "scaled" profile.
+  # Run scaled mode with the overlay so per-replica ports don't clash:
+  #   docker compose -f docker-compose.yml -f docker-compose.scaled.yml \
+  #     --profile scaled up --scale browser-use=3
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["scaled"]
+    depends_on:
+      - browser-use
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - agentqa-network
+
+networks:
+  agentqa-network:
+    external: true

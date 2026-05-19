@@ -1,0 +1,27 @@
+llm:
+  attack_agent:
+    provider: gemini
+    model: gemini-2.5-pro
+    temperature: 1
+    max_tokens: 32768
+    thinking_budget: 4096
+
+  reasoning_agent:
+    provider: gemini
+    model: gemini-2.0-flash
+    temperature: 0.3
+    max_tokens: 8192
+
+  report_agent:
+    provider: gemini
+    model: gemini-2.0-flash
+    temperature: 0.2
+    max_tokens: 8192
+
+# To switch any agent to a different model, change provider + model here.
+# Supported providers: groq, gemini, openai, anthropic, ollama
+# groq models:      llama-3.1-8b-instant, llama-3.1-70b-versatile, mixtral-8x7b-32768
+# gemini models:    gemini-2.0-flash, gemini-2.5-pro
+# openai models:    gpt-4o, gpt-4o-mini
+# anthropic models: claude-sonnet-4-6, claude-haiku-4-5-20251001
+# ollama models:    llama3.2, mistral, phi3  (runs locally, free)
